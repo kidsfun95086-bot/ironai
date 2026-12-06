@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IRON AI - Jarvis</title>
+<meta name="theme-color" content="#03060a">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#03060a;color:#dff8ff;font-family:Rajdhani,Arial,sans-serif;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:
+radial-gradient(circle at 50% -10%,rgba(0,229,255,.22),transparent 38%),
+linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,229,255,.06) 1px,transparent 1px);background-size:auto,38px 38px,38px 38px;z-index:-1}
+.app{max-width:560px;margin:auto;padding:16px 14px 32px}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,229,255,.25);padding-bottom:10px}
+.logo{font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:3px;color:#00e5ff;text-shadow:0 0 18px #00e5ff;font-size:20px}
+.logo span{color:#ffb300;text-shadow:0 0 16px #ffb300}
+.btn{border:1px solid rgba(0,229,255,.45);background:rgba(0,229,255,.12);color:#bdf4ff;border-radius:10px;padding:10px 12px;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:1px}
+.gold{border-color:rgba(255,179,0,.55);background:rgba(255,179,0,.16);color:#ffd36a}
+.center{display:flex;flex-direction:column;align-items:center;padding:22px 0 12px}
+.reactor{position:relative;width:205px;height:205px;display:grid;place-items:center}
+.ring{position:absolute;border-radius:50%;border:2px solid rgba(0,229,255,.4)}
+.r1{inset:0;border-right-color:transparent;border-top-color:#00e5ff;animation:spin 6s linear infinite}
+.r2{inset:22px;border-style:dashed;animation:spin 10s linear infinite reverse}
+.r3{inset:45px;border-color:rgba(255,179,0,.45);border-bottom-color:#ffb300;animation:spin 4s linear infinite}
+.core{width:98px;height:98px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 0%,#b9fbff 22%,#00d5ff 48%,#005d78 82%);box-shadow:0 0 45px rgba(0,229,255,.85),0 0 115px rgba(0,229,255,.45),inset 0 0 24px #fff;animation:pulse 2.4s ease-in-out infinite}
+.core b{font-family:Orbitron,sans-serif;color:#022b38;font-size:10px;letter-spacing:2px}
+.listening .core{background:radial-gradient(circle,#fff 0%,#c7ffe7 22%,#00ff9d 52%,#00643d 84%);box-shadow:0 0 55px rgba(0,255,157,.9),0 0 130px rgba(0,255,157,.45)}
+.speaking .core{background:radial-gradient(circle,#fff 0%,#ffe8aa 24%,#ffb300 55%,#795100 85%);box-shadow:0 0 55px rgba(255,179,0,.9),0 0 130px rgba(255,179,0,.45)}
+.thinking .core{background:radial-gradient(circle,#fff 0%,#e2c9ff 24%,#9b5cff 55%,#30136b 85%);box-shadow:0 0 55px rgba(155,92,255,.9)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.06)}}
+.status{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:3px;color:#8df2ff;margin-top:13px;text-align:center;min-height:18px}
+.eq{display:flex;gap:4px;height:24px;align-items:flex-end;margin-top:9px}
+.eq i{width:4px;height:6px;background:#00e5ff;border-radius:3px;animation:bar 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.12s}.eq i:nth-child(3){animation-delay:.24s}.eq i:nth-child(4){animation-delay:.36s}.eq i:nth-child(5){animation-delay:.48s}.eq i:nth-child(6){animation-delay:.6s}
+.eq.off i{height:4px;opacity:.35;animation:none}
+@keyframes bar{50%{height:23px}}
+.panel{border:1px solid rgba(0,229,255,.25);background:rgba(0,18,28,.62);border-radius:15px;padding:13px;margin-top:12px;box-shadow:0 0 25px rgba(0,0,0,.25)}
+#log{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.msg{max-width:88%;padding:9px 11px;border-radius:12px;font-size:15.5px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.me{align-self:flex-end;background:rgba(255,179,0,.15);border:1px solid rgba(255,179,0,.35);color:#ffe3a5}
+.ai{align-self:flex-start;background:rgba(0,229,255,.11);border:1px solid rgba(0,229,255,.32);color:#d6f8ff}
+.sys{align-self:center;background:rgba(255,80,80,.09);border:1px dashed rgba(255,110,110,.45);color:#ff9e9e;font-size:13px}
+.input{display:flex;gap:8px;margin-top:11px}
+input{flex:1;background:rgba(0,0,0,.55);border:1px solid rgba(0,229,255,.35);color:#e8fbff;border-radius:10px;padding:12px;font-size:16px;font-family:Rajdhani}
+input:focus{outline:none;border-color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.35)}
+.chips,.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{padding:8px 11px;border-radius:20px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.08);color:#b8f3ff;font-size:13.5px}
+.small{font-size:12.5px;color:#89b3c0;line-height:1.45;margin-top:8px}
+.hide{display:none}
+a{color:#ffd36a}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="app">
+  <div class="top">
+    <div class="logo">IRON <span>AI</span></div>
+    <button class="btn gold" id="settingsBtn">SETTINGS</button>
+  </div>
+
+  <div class="center">
+    <div class="reactor" id="reactor">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="core"><b>JARVIS</b></div>
+    </div>
+    <div class="status" id="status">BOOTING...</div>
+    <div class="eq off" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="panel">
+    <div id="log"></div>
+    <div class="input">
+      <input id="cmd" placeholder="Type karo ya reactor tap karke bolo">
+      <button class="btn gold" id="send">SEND</button>
+    </div>
+    <div class="chips">
+      <button class="chip" data-c="time kya hua hai">Time</button>
+      <button class="chip" data-c="aaj ki date">Date</button>
+      <button class="chip" data-c="open youtube">YouTube</button>
+      <button class="chip" data-c="play arijit singh songs">Music</button>
+      <button class="chip" data-c="25 * 48 kitna hota hai">Calc</button>
+      <button class="chip" data-c="battery status">Battery</button>
+      <button class="chip" data-c="ek joke sunao">Joke</button>
+      <button class="chip" data-c="voice test">Voice test</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="muteBtn">VOICE: ON</button>
+      <button class="btn" id="langBtn">LANG: HINGLISH</button>
+      <button class="btn gold" id="clearBtn">CLEAR</button>
+    </div>
+  </div>
+
+  <div class="panel hide" id="settings">
+    <div class="small" id="diag">Checking...</div>
+    <div class="small">
+      Agar mic error aaye: link HTTPS hona chahiye, Chrome/app ko Microphone Allow hona chahiye, aur internet ON hona chahiye.
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function $(id){return document.getElementById(id)}
+  function safe(fn){return function(){try{return fn.apply(this,arguments)}catch(e){add('Error: '+e.message,'sys')}}}
+  var log=$('log'),cmd=$('cmd'),reactor=$('reactor'),statusEl=$('status'),eq=$('eq')
+  var muted=false,lang='hi-IN',listening=false,rec=null,speaking=false
+
+  function status(t){statusEl.textContent=t}
+  function add(t,w){
+    var d=document.createElement('div')
+    d.className='msg '+(w||'ai')
+    d.textContent=t
+    log.appendChild(d)
+    log.scrollTop=log.scrollHeight
+  }
+  function addLink(t,u){
+    var d=document.createElement('div')
+    d.className='msg ai'
+    d.textContent=t+' '
+    var a=document.createElement('a')
+    a.href=u
+    a.target='_blank'
+    a.rel='noopener'
+    a.textContent='KHOLO'
+    d.appendChild(a)
+    log.appendChild(d)
+    log.scrollTop=log.scrollHeight
+  }
+  function openUrl(u,name){
+    var w=null
+    try{w=window.open(u,'_blank','noopener')}catch(e){}
+    if(!w)addLink((name||'Link')+' yahan se kholo:',u)
+  }
+  function startAnim(cls){
+    reactor.classList.remove('listening','speaking','thinking')
+    if(cls)reactor.classList.add(cls)
+    if(cls)eq.classList.remove('off');else eq.classList.add('off')
+  }
+
+  var voices=[]
+  function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
+  if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,800)}
+  function pickVoice(){
+    var pref=lang.split('-')[0]
+    return voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(pref))||
+           voices.find(v=>/google/i.test(v.name||''))||voices[0]||null
+  }
+  function chunks(t){
+    var p=t.replace(/\s+/g,' ').match(/[^.!?।,;:]+[.!?।,;:]?/g)||[t],out=[],c=''
+    p.forEach(x=>{x=x.trim();if(!x)return;if((c+' '+x).length>105){if(c)out.push(c);c=x}else c=c?c+' '+x:x})
+    if(c)out.push(c);return out
+  }
+  function speak(text){
+    add(text,'ai')
+    if(muted||!('speechSynthesis' in window))return
+    try{speechSynthesis.cancel()}catch(e){}
+    var q=chunks(text)
+    function next(){
+      if(!q.length){speaking=false;startAnim('');status('ONLINE . TAP TO SPEAK');return}
+      var u=new SpeechSynthesisUtterance(q.shift())
+      var v=pickVoice()
+      if(v){u.voice=v;u.lang=v.lang}else u.lang=lang
+      u.rate=.95;u.pitch=.92;u.volume=1
+      u.onstart=function(){speaking=true;startAnim('speaking');status('SPEAKING...')}
+      u.onend=function(){setTimeout(next,40)}
+      u.onerror=function(){setTimeout(next,40)}
+      speechSynthesis.speak(u)
+      setTimeout(function(){try{if(speechSynthesis.speaking){speechSynthesis.pause();speechSynthesis.resume()}}catch(e){}},9000)
+    }
+    next()
+  }
+  function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}speaking=false;startAnim('')}
+
+  var jokes=[
+    'Programmer doodh lene gaya. Biwi boli, ande ho to ek dozen lana. Wo 12 doodh le aaya.',
+    'Mera WiFi aur mere plans dono baar baar connect hone ki koshish karte hain.',
+    'Tony Stark hota to main udta. Filhaal main browser me hi smart ban raha hoon boss.',
+    'Teacher: late kyun aaye? Student: Jarvis ne alarm ki jagah song chala diya.'
+  ]
+
+  function handle(raw){
+    var t=(raw||'').trim()
+    if(!t)return
+    add(t,'me')
+    stopSpeak()
+    var q=t.toLowerCase()
+
+    if(/voice test/.test(q))return speak('Voice test chal raha hai boss. Main IRON AI Jarvis hoon.')
+    if(/^(hi|hello|hey|namaste|yo)\b/.test(q)||/kaise ho/.test(q))return speak('Namaste boss. Systems online hain. Bataiye kya karna hai.')
+    if(/tum kaun|who are you|naam/.test(q))return speak('Main IRON AI Jarvis hoon, aapka personal voice assistant.')
+    if(/time|samay|baje|kitne baj/.test(q))return speak('Abhi time hai '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))
+    if(/date|tarikh|tareekh|aaj/.test(q))return speak('Aaj hai '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))
+    if(/battery|charging/.test(q)){
+      if(navigator.getBattery){navigator.getBattery().then(b=>speak('Battery '+Math.round(b.level*100)+' percent hai'+(b.charging?' aur charging chal rahi hai.':'.')));return}
+      return speak('Battery info is device par available nahi hai.')
+    }
+    if(/joke|chutkula|hasao/.test(q))return speak(jokes[Math.floor(Math.random()*jokes.length)])
+
+    var play=q.match(/^(play|bajao|baja do|chalao)\s+(.+)/)
+    if(play){
+      var song=play[2].replace(/\b(song|gana|youtube par)\b/g,'').trim()
+      speak('YouTube par '+song+' search kar raha hoon.')
+      return openUrl('https://www.youtube.com/results?search_query='+encodeURIComponent(song),'YouTube')
+    }
+
+    if(/^(open|kholo|khol do|chalu karo)\b/.test(q)){
+      var sites={youtube:'https://youtube.com',google:'https://google.com',instagram:'https://instagram.com',whatsapp:'https://web.whatsapp.com',gmail:'https://mail.google.com',facebook:'https://facebook.com',maps:'https://maps.google.com',amazon:'https://amazon.in',flipkart:'https://flipkart.com',spotify:'https://open.spotify.com'}
+      for(var k in sites){if(q.includes(k)){speak(k+' khol raha hoon.');return openUrl(sites[k],k)}}
+      var site=q.replace(/^(open|kholo|khol do|chalu karo)\s*/,'').trim()
+      if(site){speak(site+' search kar raha hoon.');return openUrl('https://www.google.com/search?q='+encodeURIComponent(site),'Search')}
+    }
+
+    var math=q.replace(/kitna hota hai|kitna hai|calculate|batao|\?/g,'')
+      .replace(/plus|jod/g,'+').replace(/minus|ghata/g,'-')
+      .replace(/into|multiply|guna|times|\bx\b/g,'*').replace(/divide|bhag/g,'/').trim()
+    if(/^[-+*/().\d\s%]+$/.test(math)&&/[-+*/]/.test(math)){
+      try{
+        var ans=Function('"use strict";return ('+math.replace(/%/g,'/100')+')')()
+        if(typeof ans==='number'&&isFinite(ans))return speak('Answer hai '+(Math.round(ans*10000)/10000))
+      }catch(e){}
+    }
+
+    var s=q.match(/^(search|google|dhoondo|khojo)\s+(.+)/)
+    if(s){speak(s[2]+' search kar raha hoon.');return openUrl('https://www.google.com/search?q='+encodeURIComponent(s[2]),'Search')}
+
+    if(/stop|band|chup|ruko/.test(q)){stopSpeak();stopListen();return add('Theek hai boss, main chup hoon.','ai')}
+    if(/help|commands|kya kar sakte/.test(q))return speak('Main time date bata sakta hoon, websites khol sakta hoon, YouTube music search, calculation, battery aur joke kar sakta hoon.')
+
+    speak('Is sawal ke liye main Google search khol raha hoon boss.')
+    openUrl('https://www.google.com/search?q='+encodeURIComponent(t),'Search')
+  }
+
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition
+  function startListen(){
+    if(!SR){
+      status('VOICE NOT SUPPORTED')
+      return add('Is browser me voice input supported nahi hai. Google Chrome use karo.','sys')
+    }
+    if(location.protocol!=='https:' && location.hostname!=='localhost'){
+      return add('Mic ke liye HTTPS link zaroori hai. GitHub Pages link banne ke baad mic chalega.','sys')
+    }
+    if(listening)return stopListen()
+    stopSpeak()
+    try{
+      rec=new SR()
+      rec.lang=lang
+      rec.continuous=false
+      rec.interimResults=false
+      rec.maxAlternatives=1
+      rec.onstart=function(){listening=true;startAnim('listening');status('LISTENING...')}
+      rec.onresult=function(e){handle(e.results[e.results.length-1][0].transcript)}
+      rec.onerror=function(e){
+        status('MIC ERROR')
+        var m={
+          'not-allowed':'Mic permission block hai. Lock icon par tap karke Microphone Allow karo.',
+          'service-not-allowed':'Ye Chrome nahi hai ya speech service block hai. Google Chrome me kholo.',
+          'network':'Internet ON karo. Voice recognition online hota hai.',
+          'no-speech':'Kuch suna nahi. Reactor tap karte hi bolo.',
+          'audio-capture':'Mic kisi aur app me busy hai. Call/recorder band karo.',
+          'aborted':'Mic ruk gaya. Dubara tap karke bolo.'
+        }
+        add(m[e.error]||('Mic error: '+e.error),'sys')
+      }
+      rec.onend=function(){listening=false;if(!speaking){startAnim('');status('ONLINE . TAP TO SPEAK')}}
+      rec.start()
+    }catch(e){add('Mic start nahi hua: '+e.message,'sys')}
+  }
+  function stopListen(){listening=false;if(rec){try{rec.stop()}catch(e){}}startAnim('');status('ONLINE . TAP TO SPEAK')}
+
+  $('send').onclick=function(){var v=cmd.value;cmd.value='';handle(v)}
+  cmd.addEventListener('keydown',function(e){if(e.key==='Enter'){var v=cmd.value;cmd.value='';handle(v)}})
+  reactor.onclick=safe(startListen)
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=function(){handle(c.getAttribute('data-c'))})
+  $('muteBtn').onclick=function(){muted=!muted;this.textContent='VOICE: '+(muted?'OFF':'ON');if(muted)stopSpeak()}
+  $('langBtn').onclick=function(){lang=lang==='hi-IN'?'en-IN':'hi-IN';this.textContent='LANG: '+(lang==='hi-IN'?'HINGLISH':'ENGLISH');speak(lang==='hi-IN'?'Hinglish mode on.':'English mode on.')}
+  $('clearBtn').onclick=function(){log.innerHTML=''}
+  $('settingsBtn').onclick=function(){$('settings').classList.toggle('hide')}
+
+  function diag(){
+    var https=(location.protocol==='https:'||location.hostname==='localhost')
+    $('diag').innerHTML=
+      'Mic: '+(SR&&https?'<span class="ok">ready</span>':'<span class="bad">GitHub Pages HTTPS link ke baad ready hoga</span>')+
+      '<br>Voice: '+(('speechSynthesis' in window)?'<span class="ok">available</span>':'<span class="bad">not available</span>')+
+      '<br>Current link: '+location.href
+  }
+  setInterval(diag,2000);diag()
+
+  add('Jarvis online boss. Abhi file save karo. GitHub Pages link banne ke baad mic chalega.','ai')
+  status('ONLINE . TAP TO SPEAK')
+})()
+</script>
+</body>
+</html>
